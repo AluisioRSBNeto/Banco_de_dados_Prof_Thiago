@@ -1,0 +1,208 @@
+___________________________________________________________________________________
+ALUISIO RAMALHO DE SOUZA BARROSO NETO - 01795792 - CURSO DE ADS (NOITE) - SALA 411
+___________________________________________________________________________________
+
+
+CREATE TABLE IF NOT EXISTS clientes (
+    cliente_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    data_cadastro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+    pedido_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id INTEGER NOT NULL,
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status_pedido TEXT DEFAULT 'pendente',
+
+    FOREIGN KEY (cliente_id)
+        REFERENCES clientes(cliente_id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS produtos (
+    produto_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome_produto TEXT NOT NULL,
+    preco DECIMAL(10,2) NOT NULL,
+    estoque INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS itens_pedido (
+    item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    pedido_id INTEGER NOT NULL,
+    produto_id INTEGER NOT NULL,
+    quantidade INTEGER NOT NULL,
+    preco_unitario DECIMAL(10,2) NOT NULL,
+
+    FOREIGN KEY (pedido_id)
+        REFERENCES pedidos(pedido_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (produto_id)
+        REFERENCES produtos(produto_id)
+        ON DELETE RESTRICT
+);
+
+____________________________________________________________________
+
+INSERT INTO clientes (nome, email) VALUES
+('João Silva', 'joao.silva@email.com'),
+('Maria Oliveira', 'maria.oliveira@email.com'),
+('Carlos Souza', 'carlos.souza@email.com'),
+('Ana Santos', 'ana.santos@email.com'),
+('Pedro Lima', 'pedro.lima@email.com'),
+('Juliana Costa', 'juliana.costa@email.com'),
+('Lucas Pereira', 'lucas.pereira@email.com'),
+('Fernanda Almeida', 'fernanda.almeida@email.com'),
+('Rafael Gomes', 'rafael.gomes@email.com'),
+('Camila Rocha', 'camila.rocha@email.com'),
+('Bruno Martins', 'bruno.martins@email.com'),
+('Patrícia Fernandes', 'patricia.fernandes@email.com'),
+('Diego Carvalho', 'diego.carvalho@email.com'),
+('Larissa Ribeiro', 'larissa.ribeiro@email.com'),
+('Thiago Barbosa', 'thiago.barbosa@email.com'),
+('Aline Melo', 'aline.melo@email.com'),
+('Gustavo Henrique', 'gustavo.henrique@email.com'),
+('Renata Dias', 'renata.dias@email.com'),
+('Felipe Castro', 'felipe.castro@email.com'),
+('Beatriz Nunes', 'beatriz.nunes@email.com');
+
+____________________________________________________________________
+
+INSERT INTO pedidos (cliente_id, status_pedido) VALUES
+(1, 'Enviado'),
+(2, 'Pendente'),
+(3, 'Cancelado'),
+(4, 'Enviado'),
+(5, 'Pendente'),
+(6, 'Enviado'),
+(7, 'Entregue'),
+(8, 'Enviado'),
+(9, 'Cancelado'),
+(10, 'Pendente'),
+(11, 'Enviado'),
+(12, 'Entregue'),
+(13, 'Pendente'),
+(14, 'Enviado'),
+(15, 'Cancelado'),
+(16, 'Enviado'),
+(17, 'Entregue'),
+(18, 'Pendente'),
+(19, 'Enviado'),
+(20, 'Enviado');
+
+____________________________________________________________________
+
+01
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Pendente'
+)
+AND nome LIKE '%an%';
+____________________________
+
+02
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Enviado'
+);
+____________________________
+
+03
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Cancelado'
+);
+_____________________________
+
+04
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Entregue'
+);
+_____________________________
+
+05
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Pendente'
+)
+AND nome LIKE 'Ma%';
+_____________________________
+
+06
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+)
+AND email LIKE '%gmail%';
+______________________________
+
+07
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE data_pedido > '2026-05-01'
+);
+______________________________
+
+08
+
+SELECT *
+FROM clientes
+WHERE cliente_id NOT IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Enviado'
+);
+______________________________
+
+09
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    GROUP BY cliente_id
+    HAVING COUNT(*) > 1
+);
+______________________________
+
+10
+
+SELECT *
+FROM clientes
+WHERE cliente_id IN (
+    SELECT cliente_id
+    FROM pedidos
+    WHERE status_pedido = 'Pendente'
+)
+AND nome LIKE '%a';
